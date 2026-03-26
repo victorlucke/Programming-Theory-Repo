@@ -9,7 +9,7 @@ public class TittleScreen : MonoBehaviour
     
     public void Starting()
     {
-        if(SceneManager.sceneCount > 1)
+        if(SceneManager.sceneCount > 0)
             SceneManager.LoadScene(1);
         else
             Debug.Log("No scene found");

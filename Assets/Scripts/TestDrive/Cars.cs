@@ -71,7 +71,7 @@ public class Cars : MonoBehaviour
             FL_HeadLight.enabled = false;
         speed = 10;
         rotation_Speed = 100;
-        maxDriftAngle = 70;
+        maxDriftAngle = 100;
         slowMotionDrift = 1.7f;
     }
 
