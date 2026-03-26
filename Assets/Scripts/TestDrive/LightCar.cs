@@ -2,10 +2,12 @@ using Unity.VisualScripting;
 using UnityEditor.ProjectWindowCallback;
 using UnityEngine;
 
+// INHERITANCE from Cars
 public class LightCar : Cars
 {
     [SerializeField] private float burstSpeed;
 
+    // POLYMORPHISM
     protected override void Awake()
     {
         base.Awake();
@@ -18,6 +20,7 @@ public class LightCar : Cars
         Move();
     }
 
+    // POLYMORPHISM
     protected override void Move()
     {
         if (Input.GetKey(KeyCode.LeftShift))

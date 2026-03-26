@@ -8,6 +8,8 @@ public class Cars : MonoBehaviour
     protected bool engineOn;
     protected Light FR_HeadLight;
     protected Light FL_HeadLight;
+
+    // ENCAPSULATION
     [SerializeField] private float m_Speed;
     public float speed
     {
@@ -20,6 +22,8 @@ public class Cars : MonoBehaviour
                 m_Speed = value;
         }
     }
+
+    // ENCAPSULATION
     [SerializeField] private float m_Rotation_Speed;
     public float rotation_Speed
     {
@@ -32,6 +36,8 @@ public class Cars : MonoBehaviour
                 m_Rotation_Speed = value;
         }
     }
+
+    // ENCAPSULATION
     [SerializeField] private int m_MaxDriftAngle;
     public int maxDriftAngle
     {
@@ -44,6 +50,8 @@ public class Cars : MonoBehaviour
                 m_MaxDriftAngle = value;
         }
     }
+
+    // ENCAPSULATION
     [SerializeField] private float m_SlowMotionDrift;
     public float slowMotionDrift
     {
@@ -75,6 +83,7 @@ public class Cars : MonoBehaviour
         slowMotionDrift = 1.7f;
     }
 
+    // ABSTRACTION
     /// <summary>
     /// Start the car engine
     /// </summary>
@@ -90,6 +99,7 @@ public class Cars : MonoBehaviour
         }
     }
 
+    // ABSTRACTION
     /// <summary>
     /// Enable moving the car with WASD if engine is on
     /// </summary>
@@ -106,6 +116,7 @@ public class Cars : MonoBehaviour
         }
     }
 
+    // ABSTRACTION
     /// <summary>
     /// Enable moving the car and add drifting mechanics
     /// </summary>
@@ -133,6 +144,7 @@ public class Cars : MonoBehaviour
         }
     }
 
+    // ABSTRACTION
     /// <summary>
     /// Enable moving the car and add drifting mechanics
     /// </summary>
@@ -168,6 +180,7 @@ public class Cars : MonoBehaviour
         }
     }
 
+    // ABSTRACTION
     IEnumerator Drifting(float horizontalInputDrift)
     {
         Debug.Log("Valores " +Mathf.Sign(-horizontalInputDrift));
