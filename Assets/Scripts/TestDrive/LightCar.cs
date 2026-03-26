@@ -16,8 +16,6 @@ public class LightCar : Cars
     {
         SwitchEngine();
         Move();
-        Debug.Log(Input.GetAxis("Horizontal"));
-        Drift();
     }
 
     protected override void Move()
@@ -26,6 +24,7 @@ public class LightCar : Cars
             speed = burstSpeed;
         else if(Input.GetKeyUp(KeyCode.LeftShift))
             speed = burstSpeed / 2;
-        base.Move();
+        //base.Move(enableDrift);
+        base.Move(true);
     }
 }

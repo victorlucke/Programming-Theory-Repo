@@ -1,14 +1,63 @@
-using System.Collections.Generic;
-using Unity.Mathematics;
+using System.Collections;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 public class Cars : MonoBehaviour
 {
-    [SerializeField] public float speed = 10;
-    [SerializeField] protected float rotationSpeed = 100;
+    protected bool drifting;
     protected bool engineOn;
-    [SerializeField] protected Light FR_HeadLight;
-    [SerializeField] protected Light FL_HeadLight;
+    protected Light FR_HeadLight;
+    protected Light FL_HeadLight;
+    [SerializeField] private float m_Speed;
+    public float speed
+    {
+        get { return m_Speed; }
+        set
+        {
+            if(value < 0)
+                Debug.Log("Speed cant be negative");
+            else
+                m_Speed = value;
+        }
+    }
+    [SerializeField] private float m_Rotation_Speed;
+    public float rotation_Speed
+    {
+        get { return m_Rotation_Speed; }
+        set
+        {
+            if(value < 0 || value > 200)
+                Debug.Log("Rotation Speed cant be negative or higher than 200");
+            else
+                m_Rotation_Speed = value;
+        }
+    }
+    [SerializeField] private int m_MaxDriftAngle;
+    public int maxDriftAngle
+    {
+        get { return m_MaxDriftAngle; }
+        set
+        {
+            if(value < 0 || value > 360)
+                Debug.Log("Max drift angle cant be negative or higher than 360");
+            else
+                m_MaxDriftAngle = value;
+        }
+    }
+    [SerializeField] private float m_SlowMotionDrift;
+    public float slowMotionDrift
+    {
+        get { return m_SlowMotionDrift; }
+        set
+        {
+            if(value < 0 || value > 1.9f)
+                Debug.Log("Slow motion Drift cant be negative or higher than 1.9f");
+            else
+                m_SlowMotionDrift = value;
+        }
+    }
+
+
     //[SerializeField] protected List<GameObject> Wheels;
 
     protected virtual void Awake()
@@ -16,13 +65,19 @@ public class Cars : MonoBehaviour
         engineOn = false;
         FR_HeadLight = GameObject.Find("FR-HeadLight").GetComponent<Light>();
         FL_HeadLight = GameObject.Find("FL-HeadLight").GetComponent<Light>();
-        FR_HeadLight.enabled = false;
-        FL_HeadLight.enabled = false;
+        if(FR_HeadLight != null)
+            FR_HeadLight.enabled = false;
+        if(FL_HeadLight != null)
+            FL_HeadLight.enabled = false;
         speed = 10;
-        rotationSpeed = 100;
+        rotation_Speed = 100;
+        maxDriftAngle = 70;
+        slowMotionDrift = 1.7f;
     }
 
-
+    /// <summary>
+    /// Start the car engine
+    /// </summary>
     protected void SwitchEngine()
     {
         if (Input.GetKeyDown(KeyCode.E))
@@ -35,42 +90,101 @@ public class Cars : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Enable moving the car with WASD if engine is on
+    /// </summary>
     protected virtual void Move()
     {
         float verticalInput = Input.GetAxis("Vertical");
         float horizontalInput = Input.GetAxis("Horizontal");
         if (engineOn && verticalInput != 0)
         {
-            transform.position += transform.up * verticalInput * speed * Time.deltaTime;
+            transform.position += transform.up * verticalInput * m_Speed * Time.deltaTime;
 
-            if (engineOn && horizontalInput != 0)
-                transform.Rotate(-horizontalInput * rotationSpeed * Time.deltaTime, 0, 0);
+            if (horizontalInput != 0)
+                transform.Rotate(-horizontalInput * m_Rotation_Speed * Time.deltaTime, 0, 0);
         }
     }
 
-    protected virtual void Drift()
+    /// <summary>
+    /// Enable moving the car and add drifting mechanics
+    /// </summary>
+    /// <param name="enableDrift">True or false</param>
+    protected virtual void Move(bool enableDrift)
     {
-        
+        float verticalInput = Input.GetAxis("Vertical");
         float horizontalInput = Input.GetAxis("Horizontal");
-        if (horizontalInput != 0 && Input.GetKeyDown(KeyCode.F))
-            for(float i = 0; i < 30; i++)
+
+        if (drifting)
+        {
+            verticalInput = 0;
+            horizontalInput = 0;
+        }
+
+        if (engineOn && verticalInput != 0)
+        {
+            transform.position += transform.up * verticalInput * m_Speed * Time.deltaTime;
+            Debug.Log(verticalInput);
+
+            if (horizontalInput != 0)
+                transform.Rotate(-horizontalInput * m_Rotation_Speed * Time.deltaTime, 0, 0);
+            if (enableDrift && verticalInput > 0 && Input.GetKeyDown(KeyCode.Space))
+                StartCoroutine(Drifting(horizontalInput));
+        }
+    }
+
+    /// <summary>
+    /// Enable moving the car and add drifting mechanics
+    /// </summary>
+    /// <param name="enableDrift">drift is enabled or not</param>
+    /// <param name="driftAngle">the max angle of the drift (max 360 / min 0)</param>
+    /// <param name="driftSlowMotion">the amount of speed reduction while drifting (max 1.9f min 0)</param>
+    protected virtual void Move(bool enableDrift, int driftAngle, float driftSlowMotion)
+    {
+        float verticalInput = Input.GetAxis("Vertical");
+        float horizontalInput = Input.GetAxis("Horizontal");
+
+        if (enableDrift)
+        {
+            maxDriftAngle = driftAngle;
+            slowMotionDrift = driftSlowMotion;
+        }
+
+
+        if (drifting)
+        {
+            verticalInput = 0;
+            horizontalInput = 0;
+        }
+
+        if (engineOn && verticalInput != 0)
+        {
+            transform.position += transform.up * verticalInput * m_Speed * Time.deltaTime;
+
+            if (horizontalInput != 0)
+                transform.Rotate(-horizontalInput * m_Rotation_Speed * Time.deltaTime, 0, 0);
+            if (enableDrift && verticalInput > 0 && Input.GetKeyDown(KeyCode.Space))
+                StartCoroutine(Drifting(horizontalInput));
+        }
+    }
+
+    IEnumerator Drifting(float horizontalInputDrift)
+    {
+        Debug.Log("Valores " +Mathf.Sign(-horizontalInputDrift));
+        if(horizontalInputDrift > 0.5 || horizontalInputDrift < -0.5)
+        {
+            for(float i = 0; i < m_MaxDriftAngle; i += Mathf.Abs(horizontalInputDrift) * m_Rotation_Speed * Time.deltaTime)
             {
-                transform.Rotate(horizontalInput * rotationSpeed * Time.deltaTime, 0, 0);
-                i += 1 * Time.deltaTime;
+                transform.Rotate( Mathf.Sign(-horizontalInputDrift) * m_Rotation_Speed * Time.deltaTime, 0, 0);
+                transform.position += transform.up * (m_Speed / m_SlowMotionDrift) * Time.deltaTime;
+                yield return null; // Wait until the next frame
+                drifting = true;
+                //Debug.Log("Drifting");
             }
-        // Quaternion turn = Quaternion.Euler(0f, horizontalInput * rotationSpeed * Time.fixedDeltaTime, 0f);
-        // carRigidyBody.MoveRotation(carRigidyBody.rotation * turn);
-        // if(horizontalInput < 0)
-        // {
-        //     Wheels[0].transform.localRotation = Quaternion.Euler(120,0,0);
-        // }
-        // else if(horizontalInput > 0)
-        // {
-        //     Wheels[0].transform.localRotation = Quaternion.Euler(60,0,0);
-        // }
-        // else
-        // {
-        //     Wheels[0].transform.localRotation = Quaternion.Euler(90,0,0);
-        // }
+        }
+
+            yield return new WaitForSeconds(0);
+            drifting = false;
+            //Debug.Log("Finished");
     }
 }
